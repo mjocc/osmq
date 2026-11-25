@@ -15,7 +15,7 @@ let () =
         | Raw.Way w -> { els with ways = w :: els.ways }
         | Raw.Relation r -> { els with relations = r :: els.relations })
       { nodes = []; ways = []; relations = [] }
-      (Xml_parser.File "falklands.osm")
+      (Xml_parser.File Sys.argv.(1))
   in
   Format.printf "%a" pp_elements els
 
