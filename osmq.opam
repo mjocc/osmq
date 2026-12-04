@@ -16,6 +16,8 @@ depends: [
   "ptime"
   "ppx_deriving"
   "ppx_expect"
+  "qcheck-core" {with-test}
+  "bechamel" {with-test}
   "odoc" {with-doc}
 ]
 build: [

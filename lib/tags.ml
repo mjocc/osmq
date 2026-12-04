@@ -1,4 +1,5 @@
 type t = { keys : string array; values : string array }
+(* TODO: could actually change this again to be one array like [|k1 k2 k3 v1 v2 v3|]*)
 
 exception
   Duplicate_key of { key : string; old_value : string; new_value : string }
