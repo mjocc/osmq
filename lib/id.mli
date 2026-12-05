@@ -7,7 +7,8 @@
     Some standard functions across these are IDs are also provided, as well as
     all the plumbing necessary for [ppx_deriving] to work out of the box without
     needing explicit annotation (as long as you use the {!node_id} form for
-    types as opposed to {!type:Id.node} {!Id.t}).*)
+    types as opposed to {!type:Id.node} {!Id.t}). Since well-structured OSM
+    formats generally only allow positive IDs, we also check for that here.*)
 
 type +'k t
 (** [+k'] specifies that [t] is {i covariant} in ['k], allowing us to say e.g. a
@@ -27,9 +28,15 @@ type way_id = way t
 type relation_id = relation t
 (** See {!node_id}. *)
 
-val node : int -> node t
-val way : int -> way t
-val relation : int -> relation t
+val node : int -> node t option
+(** Returns None if the provided int is non-positive. *)
+
+val way : int -> way t option
+(** Returns None if the provided int is non-positive. *)
+
+val relation : int -> relation t option
+(** Returns None if the provided int is non-positive. *)
+
 val equal : 'k t -> 'k t -> bool
 val compare : 'k t -> 'k t -> int
 val hash : 'k t -> int

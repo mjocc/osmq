@@ -41,6 +41,13 @@ let float_attr position attrs attr =
   | Some v -> v
   | None -> parse_errorf position "failed to parse \"%s\" value as a float" attr
 
+let id_attr position attrs attr id_constr : 'k Id.t =
+  let id = int_attr position attrs "id" in
+  match id_constr id with
+  | Some id -> id
+  | None ->
+      parse_errorf position "\"%d\" is not positive and so not a valid id." id
+
 let tags_of_children position children =
   let tag_of_child = function
     | E (((_, "tag"), attrs), _) ->
@@ -75,9 +82,9 @@ let check_visible position attrs =
       values fail to parse to their respective types, or if the node has
       attribute visible="false" as this indicates we're look at some sort of
       history file while this tool is not built to parse.*)
-let header_of_tree position attrs children =
+let header_of_tree position attrs children id_constr =
   let () = check_visible position attrs in
-  let id = int_attr position attrs "id" in
+  let id = id_attr position attrs "id" id_constr in
   let timestamp =
     try Option.map Timestamp.of_rfc3339 (find_attr attrs "timestamp")
     with Timestamp.Invalid_timestamp { input; reason } ->
@@ -88,10 +95,10 @@ let header_of_tree position attrs children =
 
 let node_of_tree position attrs children =
   let float_attr = float_attr position attrs in
-  let id, timestamp, tags = header_of_tree position attrs children in
+  let id, timestamp, tags = header_of_tree position attrs children Id.node in
   Raw.Node
     {
-      id = Id.node id;
+      id;
       latitude = float_attr "lat";
       longitude = float_attr "lon";
       timestamp;
@@ -101,22 +108,22 @@ let node_of_tree position attrs children =
 let way_of_tree position attrs children =
   let nd_id_of_tree nds = function
     | E (((_, "nd"), nd_attrs), _) ->
-        Id.node (int_attr position nd_attrs "ref") :: nds
+        id_attr position nd_attrs "ref" Id.node :: nds
     | _ -> nds
   in
-  let id, timestamp, tags = header_of_tree position attrs children in
+  let id, timestamp, tags = header_of_tree position attrs children Id.way in
   let nodes = List.fold_left nd_id_of_tree [] children |> List.rev in
-  Raw.Way { id = Id.way id; timestamp; tags; nodes }
+  Raw.Way { id; timestamp; tags; nodes }
 
 let relation_of_tree position attrs children =
   let member_of_tree members = function
     | E (((_, "member"), member_attrs), _) ->
-        let ref_int = int_attr position member_attrs "ref" in
+        let parse_ref constr = id_attr position member_attrs "ref" constr in
         let member_ref =
           match required_attr position member_attrs "type" with
-          | "node" -> Raw.Relation.Node (Id.node ref_int)
-          | "way" -> Raw.Relation.Way (Id.way ref_int)
-          | "relation" -> Raw.Relation.Relation (Id.relation ref_int)
+          | "node" -> Raw.Relation.Node (parse_ref Id.node)
+          | "way" -> Raw.Relation.Way (parse_ref Id.way)
+          | "relation" -> Raw.Relation.Relation (parse_ref Id.relation)
           | type_ ->
               parse_errorf position "relation member cannot have type \"%s\""
                 type_
@@ -129,9 +136,11 @@ let relation_of_tree position attrs children =
         { Raw.Relation.ref = member_ref; role } :: members
     | _ -> members
   in
-  let id, timestamp, tags = header_of_tree position attrs children in
+  let id, timestamp, tags =
+    header_of_tree position attrs children Id.relation
+  in
   let members = List.fold_left member_of_tree [] children |> List.rev in
-  Raw.Relation { id = Id.relation id; timestamp; tags; members }
+  Raw.Relation { id; timestamp; tags; members }
 
 (* TODO probably want to include element ID in more of the parse messages here*)
 

@@ -9,9 +9,10 @@ type node_id = node t
 type way_id = way t
 type relation_id = relation t
 
-let node x = x
-let way x = x
-let relation x = x
+let check_pos x = if x > 0 then Some x else None
+let node = check_pos
+let way = check_pos
+let relation = check_pos
 let equal = Int.equal
 let compare = Int.compare
 let hash = Hashtbl.hash
