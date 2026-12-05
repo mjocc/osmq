@@ -33,6 +33,7 @@ val relation : int -> relation t
 val equal : 'k t -> 'k t -> bool
 val compare : 'k t -> 'k t -> int
 val hash : 'k t -> int
+val to_string : 'k t -> string
 val pp : Format.formatter -> 'k t -> unit [@@ocaml.toplevel_printer]
 val pp_node_id : Format.formatter -> node_id -> unit [@@ocaml.toplevel_printer]
 val pp_way_id : Format.formatter -> way_id -> unit [@@ocaml.toplevel_printer]

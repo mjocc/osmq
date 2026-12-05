@@ -19,6 +19,7 @@ val of_rfc3339 : string -> t
       if you try to parse a timestamp string that doesn't (loosely) satisfy RFC
       3339.*)
 
+val to_rfc3339 : t -> string
 val equal : t -> t -> bool
 val compare : t -> t -> int
 

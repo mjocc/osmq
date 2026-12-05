@@ -15,6 +15,7 @@ let relation x = x
 let equal = Int.equal
 let compare = Int.compare
 let hash = Hashtbl.hash
+let to_string = Int.to_string
 let pp ppf x = Format.fprintf ppf "%d" x
 
 (* these are largely also here for ppx_deriving*)
