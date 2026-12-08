@@ -37,7 +37,27 @@ val way : int -> way t option
 val relation : int -> relation t option
 (** Returns None if the provided int is non-positive. *)
 
+exception Non_positive_id
+
+val node_exn : int -> node t
+(** Largely intended for test code where argument is guaranteed to be positive
+    rather than when parsing user input.
+    @raise Non_positive_id if the provided int is non-positive. *)
+
+val way_exn : int -> way t
+(** Largely intended for test code where argument is guaranteed to be positive
+    rather than when parsing user input.
+    @raise Non_positive_id if the provided int is non-positive. *)
+
+val relation_exn : int -> relation t
+(** Largely intended for test code where argument is guaranteed to be positive
+    rather than when parsing user input.
+    @raise Non_positive_id if the provided int is non-positive. *)
+
 val equal : 'k t -> 'k t -> bool
+val equal_node_id : 'k t -> 'k t -> bool
+val equal_way_id : 'k t -> 'k t -> bool
+val equal_relation_id : 'k t -> 'k t -> bool
 val compare : 'k t -> 'k t -> int
 val hash : 'k t -> int
 val to_string : 'k t -> string

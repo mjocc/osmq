@@ -13,7 +13,17 @@ let check_pos x = if x > 0 then Some x else None
 let node = check_pos
 let way = check_pos
 let relation = check_pos
+
+exception Non_positive_id
+
+let check_pos_exn x = if x > 0 then x else raise Non_positive_id
+let node_exn = check_pos_exn
+let way_exn = check_pos_exn
+let relation_exn = check_pos_exn
 let equal = Int.equal
+let equal_node_id = equal
+let equal_way_id = equal
+let equal_relation_id = equal
 let compare = Int.compare
 let hash = Hashtbl.hash
 let to_string = Int.to_string

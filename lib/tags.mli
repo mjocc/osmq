@@ -18,7 +18,7 @@ val find_opt : string -> t -> string option
 val to_list : t -> (string * string) list
 (** Returns a {i consistently ordered} list of key-value pairs.*)
 (* TODO: maybe want a better way to traverse over it than to-list (probs fold or
-   iter type thign? *)
+   iter type thign? also probs want an efficient way of getting a specific value? *)
 
 val equal : t -> t -> bool
 val pp : Format.formatter -> t -> unit [@@ocaml.toplevel_printer]

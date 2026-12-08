@@ -17,7 +17,9 @@ let () =
       { nodes = []; ways = []; relations = [] }
       (Xml_parser.File "falklands.osm")
   in
-  Format.printf "%a" pp_elements els
+  Format.printf "%a" Raw.Way.pp
+    (List.filter (fun way -> way.Raw.Way.id = Id.way_exn 4745477) els.ways
+    |> List.hd)
 
 (** TODO if actually going to have some sort of cli tool type thing in here,
     need to catch Parse_error exceptions and print a nice message properly*)

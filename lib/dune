@@ -2,4 +2,4 @@
  (name osmq)
  (public_name osmq)
  (libraries xmlm ptime ppx_deriving)
- (preprocess (pps ppx_deriving.show)))
+ (preprocess (pps ppx_deriving.show ppx_deriving.eq)))

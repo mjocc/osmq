@@ -12,7 +12,7 @@ module Node = struct
     timestamp : Timestamp.t option;
     tags : Tags.t;
   }
-  [@@deriving show]
+  [@@deriving show, eq]
 end
 
 module Way = struct
@@ -22,7 +22,7 @@ module Way = struct
     tags : Tags.t;
     nodes : Id.node_id list;
   }
-  [@@deriving show]
+  [@@deriving show, eq]
 end
 
 module Relation = struct
@@ -30,16 +30,18 @@ module Relation = struct
     | Node of Id.node_id
     | Way of Id.way_id
     | Relation of Id.relation_id
-  [@@deriving show]
+  [@@deriving show, eq]
 
   type member = {
     ref : member_ref;
     role : string option;
         (** An option since the role field is optional (conceptually, always
             present in the export format but represented by empty string), so
-            this makes it easier to handle.*)
+            this makes it easier to handle. To be clear, this should never
+            contain [Some ""], as the empty string in this field should be
+            represented by [None].*)
   }
-  [@@deriving show]
+  [@@deriving show, eq]
   (** Contains a reference to some element by its ID and a the "role" of that
       member of the relation: see
       {{:https://wiki.openstreetmap.org/wiki/Relation} the relevant OSM wiki
@@ -51,8 +53,8 @@ module Relation = struct
     tags : Tags.t;
     members : member list;
   }
-  [@@deriving show]
+  [@@deriving show, eq]
 end
 
 type element = Node of Node.t | Way of Way.t | Relation of Relation.t
-[@@deriving show]
+[@@deriving show, eq]

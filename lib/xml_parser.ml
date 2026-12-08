@@ -15,7 +15,7 @@ let () =
 (* TODO probably add more odoc comments to a lot of this stuff?*)
 
 let parse_errorf position fmt =
-  Printf.ksprintf (fun reason -> raise (Parse_error { reason; position })) fmt
+  Format.kasprintf (fun reason -> raise (Parse_error { reason; position })) fmt
 
 type source = String of string | File of string | Channel of Stdlib.in_channel
 type xmlm_tree = E of Xmlm.tag * xmlm_tree list
@@ -27,22 +27,24 @@ let find_attr (attrs : Xmlm.attribute list) attr =
 let required_attr position attrs attr =
   match find_attr attrs attr with
   | Some v -> v
-  | None -> parse_errorf position "required attribute \"%s\" not present" attr
+  | None ->
+      parse_errorf position "required attribute %S not present in attributes %a"
+        attr [%derive.pp: Xmlm.attribute list] attrs
 
 let int_attr position attrs attr =
   let attr_val = required_attr position attrs attr in
   match int_of_string_opt attr_val with
   | Some v -> v
-  | None -> parse_errorf position "failed to parse \"%s\" value as an int" attr
+  | None -> parse_errorf position "failed to parse %S value as an int" attr
 
 let float_attr position attrs attr =
   let attr_val = required_attr position attrs attr in
   match Float.of_string_opt attr_val with
   | Some v -> v
-  | None -> parse_errorf position "failed to parse \"%s\" value as a float" attr
+  | None -> parse_errorf position "failed to parse %S value as a float" attr
 
 let id_attr position attrs attr id_constr : 'k Id.t =
-  let id = int_attr position attrs "id" in
+  let id = int_attr position attrs attr in
   match id_constr id with
   | Some id -> id
   | None ->
@@ -141,8 +143,6 @@ let relation_of_tree position attrs children =
   in
   let members = List.fold_left member_of_tree [] children |> List.rev in
   Raw.Relation { id; timestamp; tags; members }
-
-(* TODO probably want to include element ID in more of the parse messages here*)
 
 (* TODO need to have tests for each one of the raise scenarios below*)
 let rec fold_top_level f acc i =
