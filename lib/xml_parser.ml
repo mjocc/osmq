@@ -60,9 +60,8 @@ let tags_of_children position children =
   in
   try Tags.of_list (List.filter_map tag_of_child children)
   with Tags.Duplicate_key { key; old_value; new_value } ->
-    parse_errorf position
-      "duplicate key on tag, contains both %s=\"%s\" and %s=\"%s\"" key
-      old_value key new_value
+    parse_errorf position "duplicate key on tag, contains both %s=%S and %s=%S"
+      key old_value key new_value
 
 (** Ensure that if visible is present in the attributes of a tag, it isn't
     malformed and doesn't have the value false, otherwise we may be looking at
@@ -73,8 +72,8 @@ let check_visible position attrs =
   | Some "true" | None -> ()
   | Some visible (* including "false" *) ->
       parse_errorf position
-        "element has visible=\"%s\", indicating this is some sort of historic \
-         OSM export, which is unsupported by this tool"
+        "element has visible=%S, indicating this is some sort of historic OSM \
+         export, which is unsupported by this tool"
         visible
 
 (** Returns an (id, timestamp, tags) triple since these are shared between
@@ -90,7 +89,7 @@ let header_of_tree position attrs children id_constr =
   let timestamp =
     try Option.map Timestamp.of_rfc3339 (find_attr attrs "timestamp")
     with Timestamp.Invalid_timestamp { input; reason } ->
-      parse_errorf position "error parsing timestamp \"%s\" - %s" input reason
+      parse_errorf position "error parsing timestamp %S - %s" input reason
   in
   let tags = tags_of_children position children in
   (id, timestamp, tags)
@@ -127,8 +126,7 @@ let relation_of_tree position attrs children =
           | "way" -> Raw.Relation.Way (parse_ref Id.way)
           | "relation" -> Raw.Relation.Relation (parse_ref Id.relation)
           | type_ ->
-              parse_errorf position "relation member cannot have type \"%s\""
-                type_
+              parse_errorf position "relation member cannot have type %S" type_
         in
         let role =
           match required_attr position member_attrs "role" with

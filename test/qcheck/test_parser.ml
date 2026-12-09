@@ -1,4 +1,5 @@
 open Osmq
+open Test_util
 
 let tag name attrs : Xmlm.tag =
   (("", name), List.map (fun (k, v) -> (("", k), v)) attrs)
@@ -89,12 +90,8 @@ let gen_timestamp =
   (* unix timestamp for first second of 2004, around when OSM came out *)
   let timestamp_upper_bound = 1796590805 in
   (* current timestamp when I was writing this, don't want future ones to keep data realistic *)
-  let ptime_of_int t =
-    t |> Ptime.Span.of_int_s |> Ptime.of_span |> Option.get
-  in
   let+ timestamp_unix = int_range timestamp_lower_bound timestamp_upper_bound in
-  Timestamp.of_rfc3339
-    (Ptime.to_rfc3339 ~tz_offset_s:0 (ptime_of_int timestamp_unix))
+  timestamp_unix |> Timestamp_helpers.rfc3339_of_int |> Timestamp.of_rfc3339
 
 let gen_id_int =
   let max_id = 100_000_000_000 in

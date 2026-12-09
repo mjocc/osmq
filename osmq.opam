@@ -15,7 +15,7 @@ depends: [
   "xmlm"
   "ptime"
   "ppx_deriving"
-  "ppx_expect"
+  "ppx_expect" {with-test}
   "qcheck-core" {with-test}
   "bechamel" {with-test}
   "odoc" {with-doc}

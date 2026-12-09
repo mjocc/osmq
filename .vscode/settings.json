@@ -2,5 +2,10 @@
     "ocaml.sandbox": {
         "kind": "opam",
         "switch": "${workspaceFolder:osmq}"
-    }
+    },
+    "todo-tree.general.statusBar": "none",
+    "todo-tree.filtering.excludeGlobs": [
+        "**/node_modules/*/**",
+        "**/_opam/*/**"
+    ]
 }

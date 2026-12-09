@@ -20,7 +20,7 @@ let mem = String_map.mem
 let find_opt = String_map.find_opt
 let to_list = String_map.bindings
 let equal = String_map.equal String.equal
-let pp_pair ppf (x, y) = Format.fprintf ppf "%s=\"%s\"" x y
+let pp_pair ppf (x, y) = Format.fprintf ppf "%s=%S" x y
 
 let pp ppf x =
   Format.fprintf ppf "Tags.t [%a]"
