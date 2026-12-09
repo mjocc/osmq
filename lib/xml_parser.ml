@@ -72,9 +72,13 @@ let check_visible position attrs =
   | Some "true" | None -> ()
   | Some visible (* including "false" *) ->
       parse_errorf position
-        "element has visible=%S, indicating this is some sort of historic OSM \
-         export, which is unsupported by this tool"
+        "element has visible=%S%s, which this tool cannot parse properly"
         visible
+        (if visible = "false" then
+           ", indicating this is an export of historic OSM data"
+         else "")
+(* don't include historic OSM data reference if the visible 
+          value is some random text rather than specifically false*)
 
 (** Returns an (id, timestamp, tags) triple since these are shared between
     {!Raw.Node.t}, {!Raw.Way.t}, and {!Raw.Relation.t}.
