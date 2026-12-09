@@ -110,13 +110,13 @@ let gen_element_list =
 
 let xml_round_trip =
   let print (els, include_bounds) =
-    Xml_output.xml_of_elements ~include_bounds els
+    Xml_writer.xml_of_elements ~include_bounds els
   in
   QCheck2.Test.make ~name:"parser round trip" ~count:1000
     (* dynamically change whether we include bounds element or not to test that behaviour as well *)
     (QCheck2.Gen.tup2 gen_element_list QCheck2.Gen.bool) ~print
     (fun (els, include_bounds) ->
-      let xml_source = Xml_output.xml_of_elements ~include_bounds els in
+      let xml_source = Xml_writer.xml_of_elements ~include_bounds els in
       let parsed_els = Parse_helpers.elements_of_source xml_source in
       List.for_all2 Raw.equal_element parsed_els els
       || QCheck2.Test.fail_reportf
@@ -134,8 +134,8 @@ let xml_round_trip =
            els
            (Format.pp_print_list Raw.pp_element)
            parsed_els
-           (Xml_output.xml_of_elements els)
-           (Xml_output.xml_of_elements parsed_els))
+           (Xml_writer.xml_of_elements els)
+           (Xml_writer.xml_of_elements parsed_els))
 
 let timestamp_round_trip =
   QCheck2.Test.make ~name:"timestamp round trip" gen_timestamp

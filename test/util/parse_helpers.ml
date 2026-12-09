@@ -6,14 +6,19 @@ let elements_of_source source =
   in
   List.rev rev_els
 
-let osm_doc xml_els =
-  {|<?xml version="1.0" encoding="UTF-8"?>
-<osm version="0.6">|} ^ xml_els
-  ^ {| </osm> |}
+let rec remove_single_list_el = function
+  | [] -> []
+  | x :: xs ->
+      (x, xs)
+      :: List.map (fun (y, ys) -> (y, x :: ys)) (remove_single_list_el xs)
 
-let build_xml_element ?(self_closing = true) name attrs =
-  let attrs_str =
-    String.concat " "
-      (List.map (fun (k, v) -> Printf.sprintf "%s=%S" k v) attrs)
-  in
-  Printf.sprintf "<%s %s %s>" name attrs_str (if self_closing then "/" else "")
+let print_without_each_attr attrs_to_doc attrs =
+  List.iter
+    (fun (removed, others) ->
+      let doc = attrs_to_doc others in
+      Print_helpers.print_outcome
+        ~label:(Printf.sprintf "without %s" (fst removed))
+        (Format.pp_print_list Raw.pp_element)
+        (fun () -> elements_of_source doc))
+    ((("nothing (i.e. with everything, base case)", ""), attrs)
+    :: remove_single_list_el attrs)

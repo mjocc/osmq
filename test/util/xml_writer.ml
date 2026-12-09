@@ -69,11 +69,27 @@ let xml_of_elements ?(include_bounds = false) els =
   in
   let buf = Buffer.create 1028 in
   let o = Xmlm.make_output ~indent:(Some 2) (`Buffer buf) in
-  Xmlm.output o (`Dtd None);
-  Xmlm.output o (`El_start (tag "osm" [ ("version", "0.6") ]));
+  let output = Xmlm.output o in
+  output (`Dtd None);
+  output (`El_start (tag "osm" [ ("version", "0.6") ]));
   if include_bounds then (
-    Xmlm.output o (`El_start (tag "bounds" []));
-    Xmlm.output o `El_end);
+    output (`El_start (tag "bounds" []));
+    output `El_end);
   List.iter (fun el -> Xmlm.output_tree frag o el) (List.map convert_raw_el els);
-  Xmlm.output o `El_end;
+  output `El_end;
+  Buffer.contents buf
+
+type xml_tree =
+  | Tag of string * (string * string) list * xml_tree list
+      (** name * attributes * children *)
+
+let osm_doc xml_els =
+  let frag (Tag (name, attrs, children)) = `El (tag name attrs, children) in
+  let buf = Buffer.create 256 in
+  let o = Xmlm.make_output ~indent:(Some 2) (`Buffer buf) in
+  let output = Xmlm.output o in
+  output (`Dtd None);
+  output (`El_start (tag "osm" [ ("version", "0.6") ]));
+  Xmlm.output_tree frag o xml_els;
+  output `El_end;
   Buffer.contents buf
