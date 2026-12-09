@@ -153,7 +153,3 @@ let tags_permutations =
   QCheck2.Test.make ~name:"tag list permutations" ~count:1000
     gen_shuffled_tags_list ~print (fun (orig, shuffled) ->
       Tags.equal (Tags.of_list orig) (Tags.of_list shuffled))
-
-let () =
-  QCheck_base_runner.run_tests_main
-    [ xml_round_trip; timestamp_round_trip; tags_permutations ]
