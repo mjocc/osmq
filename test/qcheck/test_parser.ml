@@ -1,9 +1,5 @@
 open Osmq
 
-(* TODO maybe add cheeky tests for of_rfc3339 (to_rfc3339 t) equals t and similar for Id since will need to have genreator for them anyway (although
-need some way to make sure that timestamps are generated in a reasonable
-range, probably just constrain to reasonable values for OSM)*)
-
 let tag name attrs : Xmlm.tag =
   (("", name), List.map (fun (k, v) -> (("", k), v)) attrs)
 
@@ -100,20 +96,31 @@ let gen_timestamp =
   Timestamp.of_rfc3339
     (Ptime.to_rfc3339 ~tz_offset_s:0 (ptime_of_int timestamp_unix))
 
-let gen_id =
+let gen_id_int =
   let max_id = 100_000_000_000 in
   (* larger than the actual largest OSM one which is ~6 billion i believe *)
   QCheck2.Gen.int_range 1 max_id
 
-let gen_tags =
+let gen_tags_list =
   let open QCheck2.Gen in
   let+ tags_list = list_small (tup2 gen_osm_string gen_osm_string) in
-  Tags.of_list (List.sort_uniq (fun (k1, _) (k2, _) -> compare k1 k2) tags_list)
+  List.sort_uniq (fun (k1, _) (k2, _) -> compare k1 k2) tags_list
 (*remove duplicates from tags list before turning into Tags.t so we don't trigger exception*)
+
+let gen_tags =
+  let open QCheck2.Gen in
+  let+ tags_list = gen_tags_list in
+  Tags.of_list tags_list
+
+let gen_shuffled_tags_list =
+  let open QCheck2.Gen in
+  let* tags_list = gen_tags_list in
+  let+ shuffled_tags_list = shuffle_list tags_list in
+  (tags_list, shuffled_tags_list)
 
 let gen_relation_member =
   let open QCheck2.Gen in
-  let+ id = gen_id
+  let+ id = gen_id_int
   and+ member_ref_constr =
     oneof_list
       [
@@ -132,7 +139,7 @@ let gen_node =
   let open QCheck2.Gen in
   let lat_bound = 900_000_000 in
   let lon_bound = 1_800_000_000 in
-  let+ id = gen_id
+  let+ id = gen_id_int
   (* lat and lon are generated as integers and then will be divided by 1e7 to ensure that they have exactly 7.d.p of precision as OSM lat/lon values do *)
   and+ latitude_int = int_range (-lat_bound) lat_bound
   and+ longitude_int = int_range (-lon_bound) lon_bound
@@ -150,10 +157,10 @@ let gen_node =
 
 let gen_way =
   let open QCheck2.Gen in
-  let+ id = gen_id
+  let+ id = gen_id_int
   and+ timestamp = option gen_timestamp
   and+ tags = gen_tags
-  and+ nodes = list_small gen_id in
+  and+ nodes = list_small gen_id_int in
   Raw.Way
     {
       (* know the generated id is positive and so _exn is safe here *)
@@ -165,7 +172,7 @@ let gen_way =
 
 let gen_relation =
   let open QCheck2.Gen in
-  let+ id = gen_id
+  let+ id = gen_id_int
   and+ timestamp = option gen_timestamp
   and+ tags = gen_tags
   and+ members = list_small gen_relation_member in
@@ -182,7 +189,7 @@ let gen_element_list =
   let open QCheck2.Gen in
   list_small (oneof [ gen_node; gen_way; gen_relation ])
 
-let round_trip =
+let xml_round_trip =
   let print (els, include_bounds) = xml_of_elements ~include_bounds els in
   QCheck2.Test.make ~name:"parser round trip" ~count:1000
     (* dynamically change whether we include bounds element or not to test that behaviour as well *)
@@ -212,4 +219,23 @@ let round_trip =
            parsed_els (xml_of_elements els)
            (xml_of_elements parsed_els))
 
-let () = QCheck_base_runner.run_tests_main [ round_trip ]
+let timestamp_round_trip =
+  QCheck2.Test.make ~name:"timestamp round trip" gen_timestamp
+    ~print:Timestamp.to_rfc3339 (fun ts ->
+      Timestamp.equal ts (ts |> Timestamp.to_rfc3339 |> Timestamp.of_rfc3339))
+
+let tags_permutations =
+  let pair_printer =
+    QCheck2.Print.pair QCheck2.Print.string QCheck2.Print.string
+  in
+  let tags_printer = QCheck2.Print.list pair_printer in
+  let print (orig, shuffled) =
+    tags_printer orig ^ "\n\n" ^ tags_printer shuffled
+  in
+  QCheck2.Test.make ~name:"tag list permutations" ~count:1000
+    gen_shuffled_tags_list ~print (fun (orig, shuffled) ->
+      Tags.equal (Tags.of_list orig) (Tags.of_list shuffled))
+
+let () =
+  QCheck_base_runner.run_tests_main
+    [ xml_round_trip; timestamp_round_trip; tags_permutations ]
