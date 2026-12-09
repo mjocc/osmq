@@ -28,7 +28,3 @@ let compare = Int.compare
 
 let pp ppf timestamp =
   Ptime.pp_rfc3339 ~tz_offset_s:0 () ppf (ptime_of_t timestamp)
-
-(* TODO: add tests for this that parsing a date and then printing it gives the
-   same value, and then that if you do it from a different timezone you get a
-   valid value, etc. *)

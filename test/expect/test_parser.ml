@@ -203,7 +203,8 @@ let%expect_test "parser requires certain attributes on `nd`s but not others" =
     |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
-  [%expect {|
+  [%expect
+    {|
     without nothing (i.e. with everything, base case):
       (Raw.Way
          { Raw.Way.id = w1207581088; timestamp = (Some 2025-02-25T04:03:06Z);
@@ -221,7 +222,8 @@ let%expect_test "parser requires certain attributes on `member`s but not others"
     |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
-  [%expect {|
+  [%expect
+    {|
     without nothing (i.e. with everything, base case):
       (Raw.Relation
          { Raw.Relation.id = r1207581088;
@@ -241,3 +243,9 @@ let%expect_test "parser requires certain attributes on `member`s but not others"
       Xml_parser.Parse_error at 3:126 of input: required attribute "role" not present in attributes [(type,"way");
                                                           (ref,"8011740")]
     |}]
+
+let%expect_test "trying to parse an empty source should fail" =
+  Print_helpers.print_outcome (Format.pp_print_list Raw.pp_element) (fun () ->
+      Xml_parser.fold (fun acc x -> x :: acc) [] (Xml_parser.String ""));
+  [%expect
+    {| Xml_parser.Parse_error at 1:1 of input: malformed xml - unexpected end of input |}]

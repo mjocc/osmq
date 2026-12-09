@@ -146,7 +146,6 @@ let relation_of_tree position attrs children =
   let members = List.fold_left member_of_tree [] children |> List.rev in
   Raw.Relation { id; timestamp; tags; members }
 
-(* TODO need to have tests for each one of the raise scenarios below*)
 let rec fold_top_level f acc i =
   let s = Xmlm.peek i in
   let position = Xmlm.pos i in
@@ -212,7 +211,5 @@ let fold f acc source =
       In_channel.with_open_text filename (fun channel ->
           fold_input f acc (`Channel channel))
   | Channel channel -> fold_input f acc (`Channel channel)
-
-(* TODO should have a test calling [fold] on an empty file *)
 
 let iter f source = fold (fun _ el -> f el) () source
