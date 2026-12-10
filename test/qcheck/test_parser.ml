@@ -23,7 +23,7 @@ let gen_id_int =
 let gen_tags_list =
   let open QCheck2.Gen in
   let+ tags_list = list_small (tup2 gen_osm_string gen_osm_string) in
-  List.sort_uniq (fun (k1, _) (k2, _) -> compare k1 k2) tags_list
+  List.sort_uniq (fun (k1, _) (k2, _) -> String.compare k1 k2) tags_list
 (*remove duplicates from tags list before turning into Tags.t so we don't trigger exception*)
 
 let gen_tags =

@@ -11,15 +11,14 @@ type elements = {
 }
 
 let () =
-  if Array.length Sys.argv <= 3 then
+  if Array.length Sys.argv <= 2 then
     failwith
-      "need to pass three arguments: filename to read from and id of a way in \
-       the file to check it parsed correctly and the size of buffer to use";
+      "need to pass two arguments: filename to read from and id of a way in \
+       the file to check it parsed correctly.";
   let filename = Sys.argv.(1) in
   let way_id_to_check = Sys.argv.(2) in
   let els =
     Xml_parser.fold
-      ~buf_size:(int_of_string Sys.argv.(3))
       (fun els -> function
         | Raw.Node n -> { els with nodes = n :: els.nodes }
         | Raw.Way w -> { els with ways = w :: els.ways }
