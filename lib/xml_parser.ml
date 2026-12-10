@@ -204,12 +204,33 @@ let fold_input f acc xmlm_source =
   with Xmlm.Error (pos, e) ->
     parse_errorf pos "malformed xml - %s" (Xmlm.error_message e)
 
-let fold f acc source =
+let buffer_source ?(buf_size = 65_536) input_channel =
+  (* default buffer size is 64 KiB *)
+  if buf_size <= 0 then
+    invalid_arg "Xml_parser.buffer_source: buffer must have size > 0";
+  let next_unread_byte = ref 0 in
+  let filled = ref 0 in
+  let buf = Bytes.create buf_size in
+  let refill_buffer () =
+    let n_chars_read = In_channel.input input_channel buf 0 buf_size in
+    if n_chars_read = 0 then raise End_of_file;
+    filled := n_chars_read;
+    next_unread_byte := 1;
+    Bytes.get_uint8 buf 0
+  in
+  fun () ->
+    if !next_unread_byte = !filled then refill_buffer ()
+    else
+      let to_read = !next_unread_byte in
+      next_unread_byte := to_read + 1;
+      Bytes.get_uint8 buf to_read
+
+let rec fold f acc source =
   match source with
   | String s -> fold_input f acc (`String (0, s))
   | File filename ->
       In_channel.with_open_text filename (fun channel ->
-          fold_input f acc (`Channel channel))
-  | Channel channel -> fold_input f acc (`Channel channel)
+          fold f acc (Channel channel))
+  | Channel channel -> fold_input f acc (`Fun (buffer_source channel))
 
 let iter f source = fold (fun _ el -> f el) () source

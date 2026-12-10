@@ -37,3 +37,6 @@ _opam/
 
 # testing data
 *.osm
+
+# benchmark executables
+bench/bin/
