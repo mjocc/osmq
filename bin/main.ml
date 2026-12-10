@@ -8,21 +8,18 @@ type elements = {
 [@@deriving show]
 
 let () =
-  let els =
-    Xml_parser.fold
-      (fun els -> function
-        | Raw.Node n -> { els with nodes = n :: els.nodes }
-        | Raw.Way w -> { els with ways = w :: els.ways }
-        | Raw.Relation r -> { els with relations = r :: els.relations })
-      { nodes = []; ways = []; relations = [] }
-      (Xml_parser.File "falklands.osm")
-  in
-  Format.printf "%a@." Raw.Way.pp
-    (match
-       List.find_opt (fun way -> way.Raw.Way.id = Id.way_exn 4745477) els.ways
-     with
-    | Some w -> w
-    | None -> failwith "test way not found")
+  let exception Found of Raw.Way.t in
+  match
+    Xml_parser.iter
+      (fun el ->
+        match el with
+        | Raw.Way w ->
+            if Id.equal w.id (Id.way_exn 1881406) then raise_notrace (Found w)
+        | _ -> ())
+      (Xml_parser.File "cambs.osm")
+  with
+  | () -> failwith "test way not found"
+  | exception Found w -> Format.printf "%a@." Raw.Way.pp w
 
 (** TODO if actually going to have some sort of cli tool type thing in here,
     need to catch Parse_error exceptions and print a nice message properly*)
