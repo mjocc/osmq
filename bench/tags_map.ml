@@ -1,3 +1,6 @@
+(** An alternative implementation of tags.ml using a String map instead of an
+    array. Kept here so it can be benchmarked against the array-based approach.*)
+
 module String_map = Map.Make (String)
 
 type t = string String_map.t

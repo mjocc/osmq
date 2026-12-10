@@ -14,9 +14,12 @@ let () =
       (fun el ->
         match el with
         | Raw.Way w ->
-            if Id.equal w.id (Id.way_exn 1881406) then raise_notrace (Found w)
+            if
+              Id.equal w.id (Id.way_exn 1881406)
+              || Id.equal w.id (Id.way_exn 4745477)
+            then raise_notrace (Found w)
         | _ -> ())
-      (Xml_parser.File "cambs.osm")
+      (Xml_parser.File "falklands.osm")
   with
   | () -> failwith "test way not found"
   | exception Found w -> Format.printf "%a@." Raw.Way.pp w
