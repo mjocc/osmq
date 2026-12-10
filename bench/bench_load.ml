@@ -1,5 +1,9 @@
+(** Benchmark to test the performance of loading/parsing an OSM file
+    before/after optimisations. *)
+
 open Osmq
 
+(* [osm_xml] type structure*)
 type elements = {
   nodes : Raw.Node.t list;
   ways : Raw.Way.t list;
@@ -7,7 +11,7 @@ type elements = {
 }
 
 let () =
-  if Array.length Sys.argv < 2 then
+  if Array.length Sys.argv <= 2 then
     failwith
       "need to pass two arguments: filename to read from and id of a way in \
        the file to check it parsed correctly";
