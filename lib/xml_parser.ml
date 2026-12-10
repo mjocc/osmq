@@ -225,7 +225,7 @@ let buffer_source ?(buf_size = 65_536) input_channel =
       next_unread_byte := to_read + 1;
       Bytes.get_uint8 buf to_read
 
-let rec fold f acc source =
+let rec fold ?(buf_size = 65_536) f acc source =
   match source with
   | String s -> fold_input f acc (`String (0, s))
   | File filename ->
@@ -233,4 +233,4 @@ let rec fold f acc source =
           fold f acc (Channel channel))
   | Channel channel -> fold_input f acc (`Fun (buffer_source channel))
 
-let iter f source = fold (fun _ el -> f el) () source
+let iter ?(buf_size = 65_536) f source = fold (fun _ el -> f el) () source
