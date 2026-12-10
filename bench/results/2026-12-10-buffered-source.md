@@ -56,3 +56,5 @@ After doing this second run, it became clear that the unexpected results before 
 This benchmarking shows **the buffered version leads to a 1.5x speed up** either way round you do the benchmark (so accounting for the drift), going from 2.746s mean (± 0.041s) on the `falklands.osm` extract to 1.789s ± 0.014s.
 
 I also ran `samply`, same command as before but to `bench/results/2026-12-10-buffered-source-after.profile.json.gz` and with `.bench/bin/after`. This showed we went from `caml_ml_input_char` **being present in 1003 (36%) samples in the before to 7 (0.4%) in the after trace** (in the after trace it's `caml_ml_input` instead due to the changed method of reading).
+
+N.B. later commits have removed the `buf_size` parameter for a cleaner interface so you need to use the actual commits referenced.
