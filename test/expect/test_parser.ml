@@ -249,3 +249,96 @@ let%expect_test "trying to parse an empty source should fail" =
       Xml_parser.fold (fun acc x -> x :: acc) [] (Xml_parser.String ""));
   [%expect
     {| Xml_parser.Parse_error at 1:1 of input: malformed xml - unexpected end of input |}]
+
+type extract_stats = {
+  node_count : int;
+  way_count : int;
+  relation_count : int;
+  with_tags_count : int;
+  lacking_timestamp_count : int;
+}
+[@@deriving show]
+
+let%expect_test "real extract is parsed from file correctly" =
+  let node_to_print = Id.node_exn 3619684965 in
+  let way_to_print = Id.way_exn 31770339 in
+  let relation_to_print = Id.relation_exn 1840656 in
+  let stats () =
+    Xml_parser.fold
+      (fun extract_stats el ->
+        let update_el_counts counts =
+          match el with
+          | Raw.Node _ -> { counts with node_count = counts.node_count + 1 }
+          | Raw.Way _ -> { counts with way_count = counts.way_count + 1 }
+          | Raw.Relation _ ->
+              { counts with relation_count = counts.relation_count + 1 }
+        in
+        let update_tag_counts counts =
+          if Tags.is_empty (Raw.tags el) then counts
+          else { counts with with_tags_count = counts.with_tags_count + 1 }
+        in
+        let update_lacking_timestamp_counts counts =
+          if Option.is_none (Raw.timestamp el) then
+            {
+              counts with
+              lacking_timestamp_count = counts.lacking_timestamp_count + 1;
+            }
+          else counts
+        in
+        (* print the elements we want if they're present then update the stats *)
+        (match el with
+        | Raw.Node n ->
+            if Id.equal n.id node_to_print then
+              Format.printf "%a@." Raw.Node.pp n
+        | Raw.Way w ->
+            if Id.equal w.id way_to_print then Format.printf "%a@." Raw.Way.pp w
+        | Raw.Relation r ->
+            if Id.equal r.id relation_to_print then
+              Format.printf "%a@." Raw.Relation.pp r);
+        extract_stats |> update_el_counts |> update_tag_counts
+        |> update_lacking_timestamp_counts)
+      {
+        node_count = 0;
+        way_count = 0;
+        relation_count = 0;
+        with_tags_count = 0;
+        lacking_timestamp_count = 0;
+      }
+      (Xml_parser.File "data/extract.osm")
+  in
+  Print_helpers.print_outcome pp_extract_stats stats;
+  [%expect
+    {|
+    { Raw.Node.id = n3619684965; latitude = 52.2022571; longitude = 0.1182752;
+      timestamp = (Some 2026-07-31T10:42:08Z);
+      tags =
+      Tags.t [addr:city="Cambridge"  addr:housenumber="2"
+                addr:postcode="CB2 3RD"  addr:street="Botolph Lane"]
+      }
+    { Raw.Way.id = w31770339; timestamp = (Some 2024-04-12T16:44:38Z);
+      tags =
+      Tags.t [addr:city="Cambridge"  addr:country="GB"  building="university"
+                name="Red Buildings"  nohousenumber="yes"
+                operator="Pembroke College (University of Cambridge)"
+                ref="PEM013"];
+      nodes =
+      [n152512699; n1643701588; n355647257; n1643701592; n1643701591;
+        n1498617965; n355709983; n1498617964; n1498617940; n1498617938;
+        n355647258; n152512692; n152512699]
+      }
+    { Raw.Relation.id = r1840656; timestamp = (Some 2020-02-22T13:16:59Z);
+      tags =
+      Tags.t [addr:city="Cambridge"  addr:country="GB"  building="university"
+                name="Chimney Court"
+                operator="Pembroke College (University of Cambridge)"
+                ref="PEM019"  type="multipolygon"];
+      members =
+      [{ Raw.Relation.ref = (Raw.Relation.Way w136601304); role = (Some "outer")
+         };
+        { Raw.Relation.ref = (Raw.Relation.Way w136601346); role = (Some "inner")
+          }
+        ]
+      }
+    { Test_parser.node_count = 1676; way_count = 267; relation_count = 19;
+      with_tags_count = 582; lacking_timestamp_count = 0 }
+    |}]

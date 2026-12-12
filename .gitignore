@@ -37,6 +37,7 @@ _opam/
 
 # testing data
 *.osm
+test/expect/data/*.osm
 
 # benchmark executables
 bench/bin/

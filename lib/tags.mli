@@ -4,6 +4,7 @@ exception
   Duplicate_key of { key : string; old_value : string; new_value : string }
 
 val empty : t
+val is_empty : t -> bool
 
 val of_list : (string * string) list -> t
 (** Builds a {!t} from a list of key-value pairs, ensuring there are no

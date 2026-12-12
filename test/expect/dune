@@ -1,5 +1,5 @@
 (library
  (name test_expect)
  (libraries osmq test_util)
- (inline_tests)
- (preprocess (pps ppx_expect)))
+ (inline_tests (deps data/extract.osm))
+ (preprocess (pps ppx_expect ppx_deriving.show)))

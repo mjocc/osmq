@@ -12,7 +12,7 @@ let () =
              position reason)
     | _ -> None)
 
-(* TODO probably add more odoc comments to a lot of this stuff?*)
+(* TODO probably add more odoc comments to a lot of this stuff, at least module level ones for every module*)
 
 let parse_errorf position fmt =
   Format.kasprintf (fun reason -> raise (Parse_error { reason; position })) fmt

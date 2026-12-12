@@ -58,3 +58,10 @@ end
 
 type element = Node of Node.t | Way of Way.t | Relation of Relation.t
 [@@deriving show, eq]
+
+let tags = function Node n -> n.tags | Way w -> w.tags | Relation r -> r.tags
+
+let timestamp = function
+  | Node n -> n.timestamp
+  | Way w -> w.timestamp
+  | Relation r -> r.timestamp

@@ -2,6 +2,8 @@ let pp_option pp ppf = function
   | None -> Format.pp_print_string ppf "None"
   | Some x -> Format.fprintf ppf "Some %a" pp x
 
+(** [print_outcome ~label pp f] prints [label: f ()] using [pp] if [f ()]
+    doesn't throw, or prints the exception if it does*)
 let print_outcome ?label pp f =
   let print pp v =
     match label with

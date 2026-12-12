@@ -46,6 +46,7 @@ let equal t1 t2 =
   Array.equal String.equal t1.keys t2.keys
   && Array.equal String.equal t1.values t2.values
 
+let is_empty t = equal empty t
 let pp_pair ppf (x, y) = Format.fprintf ppf "%s=%S" x y
 
 let pp ppf x =
