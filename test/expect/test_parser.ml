@@ -342,3 +342,29 @@ let%expect_test "real extract is parsed from file correctly" =
     { Test_parser.node_count = 1676; way_count = 267; relation_count = 19;
       with_tags_count = 582; lacking_timestamp_count = 0 }
     |}]
+
+let%expect_test "attributes are white space normalised" =
+  let doc =
+    let open Xml_writer in
+    (* w.l.o.g test attribute normalisation on `tag` tags *)
+    Tag
+      ( "node",
+        example_node_attrs,
+        [
+          Tag
+            ( "tag",
+              [ ("k", "  unormalised"); ("v", " not    normalised    ") ],
+              [] );
+        ] )
+    |> osm_doc
+  in
+  Xml_parser.iter
+    (fun el -> Format.printf "%a@." Raw.pp_element el)
+    (Xml_parser.String doc);
+  [%expect
+    {|
+    (Raw.Node
+       { Raw.Node.id = n1207581088; latitude = 53.7216456;
+         longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
+         tags = Tags.t [unormalised="not normalised"] })
+    |}]
