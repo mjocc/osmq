@@ -17,6 +17,7 @@ let () =
             if
               Id.equal w.id (Id.way_exn 1881406)
               || Id.equal w.id (Id.way_exn 3993043)
+              || Id.equal w.id (Id.way_exn 15387748)
             then raise_notrace (Found w)
         | _ -> ())
       (Xml_parser.File Sys.argv.(1))
