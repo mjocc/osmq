@@ -13,6 +13,8 @@ module Node = struct
     tags : Tags.t;
   }
   [@@deriving show, eq]
+
+  let id n = n.id
 end
 
 module Way = struct
@@ -23,6 +25,8 @@ module Way = struct
     nodes : Id.node_id list;
   }
   [@@deriving show, eq]
+
+  let id w = w.id
 end
 
 module Relation = struct
@@ -54,6 +58,8 @@ module Relation = struct
     members : member list;
   }
   [@@deriving show, eq]
+
+  let id r = r.id
 end
 
 type element = Node of Node.t | Way of Way.t | Relation of Relation.t
