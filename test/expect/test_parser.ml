@@ -353,8 +353,12 @@ let%expect_test "attributes are white space normalised" =
         [
           Tag
             ( "tag",
-              [ ("k", "  unormalised"); ("v", " not    normalised    ") ],
+              [
+                ("k", "  leading and trailing spaces ");
+                ("v", "run     of     spaces");
+              ],
               [] );
+          Tag ("tag", [ ("k", "tab\tcharacter"); ("v", "new\nline") ], []);
         ] )
     |> osm_doc
   in
@@ -366,5 +370,8 @@ let%expect_test "attributes are white space normalised" =
     (Raw.Node
        { Raw.Node.id = n1207581088; latitude = 53.7216456;
          longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
-         tags = Tags.t [unormalised="not normalised"] })
+         tags =
+         Tags.t [leading and trailing spaces="run of spaces"
+                   tab character="new line"]
+         })
     |}]
