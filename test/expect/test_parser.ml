@@ -1,29 +1,6 @@
 open Osmq
 open Test_util
 
-let example_node_attrs =
-  [
-    ("id", "1207581088");
-    ("version", "4");
-    ("changeset", "162875277");
-    ("timestamp", "2025-02-25T04:03:06Z");
-    ("user", "John Doe");
-    ("uid", "13792109");
-    ("lat", "53.7216456");
-    ("lon", "-3.3477673");
-  ]
-
-(* ways and relations have the same attribute set *)
-let example_way_relation_attrs =
-  [
-    ("id", "1207581088");
-    ("version", "4");
-    ("changeset", "162875277");
-    ("timestamp", "2025-02-25T04:03:06Z");
-    ("user", "John Doe");
-    ("uid", "13792109");
-  ]
-
 let%expect_test "test utils rfc3339_of_int converts accurately" =
   Printf.printf "%s" (Timestamp_helpers.rfc3339_of_int 1700000000);
   [%expect {| 2023-11-14T22:13:20Z |}]
@@ -74,7 +51,7 @@ let%expect_test "parser raises on `visible` present and != true" =
     let visible_attr =
       match visible with Some v -> [ ("visible", v) ] | None -> []
     in
-    Xml_writer.Tag ("node", example_node_attrs @ visible_attr, [])
+    Xml_writer.Tag ("node", Parse_helpers.example_node_attrs @ visible_attr, [])
     |> Xml_writer.osm_doc
   in
   List.iter
@@ -99,7 +76,7 @@ let%expect_test "parser raises on `visible` present and != true" =
 let%expect_test
     "parser requires certain attributes on nodes/ways/relations but not others"
     =
-  let attrs = ("visible", "true") :: example_node_attrs in
+  let attrs = ("visible", "true") :: Parse_helpers.example_node_attrs in
   let attrs_to_doc others =
     (* we create a node here w.l.o.g since the same code builds the required
         attribute header for ways and relations too *)
@@ -179,7 +156,8 @@ let%expect_test "parser requires keys and values on `tag`s" =
   let attrs = [ ("k", "barrier"); ("v", "gate") ] in
   let attrs_to_doc others =
     let open Xml_writer in
-    Tag ("node", example_node_attrs, [ Tag ("tag", others, []) ]) |> osm_doc
+    Tag ("node", Parse_helpers.example_node_attrs, [ Tag ("tag", others, []) ])
+    |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
   [%expect
@@ -199,7 +177,10 @@ let%expect_test "parser requires certain attributes on `nd`s but not others" =
   let attrs = [ ("ref", "14360009758") ] in
   let attrs_to_doc others =
     let open Xml_writer in
-    Tag ("way", example_way_relation_attrs, [ Tag ("nd", others, []) ])
+    Tag
+      ( "way",
+        Parse_helpers.example_way_relation_attrs,
+        [ Tag ("nd", others, []) ] )
     |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
@@ -218,7 +199,10 @@ let%expect_test "parser requires certain attributes on `member`s but not others"
   let attrs = [ ("type", "way"); ("ref", "8011740"); ("role", "outer") ] in
   let attrs_to_doc others =
     let open Xml_writer in
-    Tag ("relation", example_way_relation_attrs, [ Tag ("member", others, []) ])
+    Tag
+      ( "relation",
+        Parse_helpers.example_way_relation_attrs,
+        [ Tag ("member", others, []) ] )
     |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
@@ -349,7 +333,7 @@ let%expect_test "attributes are white space normalised" =
     (* w.l.o.g test attribute normalisation on `tag` tags *)
     Tag
       ( "node",
-        example_node_attrs,
+        Parse_helpers.example_node_attrs,
         [
           Tag
             ( "tag",

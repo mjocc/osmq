@@ -1,3 +1,4 @@
 (test
  (name test_qcheck)
- (libraries osmq test_util xmlm ptime qcheck-core qcheck-core.runner))
+ (libraries osmq test_util xmlm ptime qcheck-core qcheck-core.runner)
+ (preprocess (pps ppx_deriving.show)))

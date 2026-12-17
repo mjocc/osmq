@@ -1,5 +1,28 @@
 open Osmq
 
+let example_node_attrs =
+  [
+    ("id", "1207581088");
+    ("version", "4");
+    ("changeset", "162875277");
+    ("timestamp", "2025-02-25T04:03:06Z");
+    ("user", "John Doe");
+    ("uid", "13792109");
+    ("lat", "53.7216456");
+    ("lon", "-3.3477673");
+  ]
+
+(* ways and relations have the same attribute set *)
+let example_way_relation_attrs =
+  [
+    ("id", "1207581088");
+    ("version", "4");
+    ("changeset", "162875277");
+    ("timestamp", "2025-02-25T04:03:06Z");
+    ("user", "John Doe");
+    ("uid", "13792109");
+  ]
+
 let elements_of_source source =
   let rev_els =
     Xml_parser.fold (fun acc el -> el :: acc) [] (Xml_parser.String source)
