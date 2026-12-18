@@ -48,11 +48,11 @@ let%expect_test "tags constructor raises on duplicate keys" =
 
 let%expect_test "parser raises on `visible` present and != true" =
   let doc visible =
-    let visible_attr =
-      match visible with Some v -> [ ("visible", v) ] | None -> []
+    let attrs =
+      Parse_helpers.update_attr "visible" visible
+        Parse_helpers.example_node_attrs
     in
-    Xml_writer.Tag ("node", Parse_helpers.example_node_attrs @ visible_attr, [])
-    |> Xml_writer.osm_doc
+    [ Xml_writer.Tag ("node", attrs, []) ] |> Xml_writer.osm_doc
   in
   List.iter
     (fun visible ->
@@ -76,12 +76,12 @@ let%expect_test "parser raises on `visible` present and != true" =
 let%expect_test
     "parser requires certain attributes on nodes/ways/relations but not others"
     =
-  let attrs = ("visible", "true") :: Parse_helpers.example_node_attrs in
+  let attrs = Parse_helpers.example_node_attrs in
   let attrs_to_doc others =
     (* we create a node here w.l.o.g since the same code builds the required
         attribute header for ways and relations too *)
     let open Xml_writer in
-    Tag ("node", others, []) |> osm_doc
+    [ Tag ("node", others, []) ] |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
   [%expect
@@ -91,15 +91,10 @@ let%expect_test
          { Raw.Node.id = n1207581088; latitude = 53.7216456;
            longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
            tags = Tags.t [] })
-    without visible:
-      (Raw.Node
-         { Raw.Node.id = n1207581088; latitude = 53.7216456;
-           longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
-           tags = Tags.t [] })
     without id:
-      Xml_parser.Parse_error at 3:155 of input: required attribute "id" not present in attributes [(visible,"true");
-                                                        (version,"4");
+      Xml_parser.Parse_error at 3:155 of input: required attribute "id" not present in attributes [(version,"4");
                                                         (changeset,"162875277");
+                                                        (visible,"true");
                                                         (timestamp,
                                                          "2025-02-25T04:03:06Z");
                                                         (user,"John Doe");
@@ -112,6 +107,11 @@ let%expect_test
            longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
            tags = Tags.t [] })
     without changeset:
+      (Raw.Node
+         { Raw.Node.id = n1207581088; latitude = 53.7216456;
+           longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
+           tags = Tags.t [] })
+    without visible:
       (Raw.Node
          { Raw.Node.id = n1207581088; latitude = 53.7216456;
            longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
@@ -131,20 +131,20 @@ let%expect_test
            longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
            tags = Tags.t [] })
     without lat:
-      Xml_parser.Parse_error at 3:154 of input: required attribute "lat" not present in attributes [(visible,"true");
-                                                         (id,"1207581088");
+      Xml_parser.Parse_error at 3:154 of input: required attribute "lat" not present in attributes [(id,"1207581088");
                                                          (version,"4");
                                                          (changeset,"162875277");
+                                                         (visible,"true");
                                                          (timestamp,
                                                           "2025-02-25T04:03:06Z");
                                                          (user,"John Doe");
                                                          (uid,"13792109");
                                                          (lon,"-3.3477673")]
     without lon:
-      Xml_parser.Parse_error at 3:154 of input: required attribute "lon" not present in attributes [(visible,"true");
-                                                         (id,"1207581088");
+      Xml_parser.Parse_error at 3:154 of input: required attribute "lon" not present in attributes [(id,"1207581088");
                                                          (version,"4");
                                                          (changeset,"162875277");
+                                                         (visible,"true");
                                                          (timestamp,
                                                           "2025-02-25T04:03:06Z");
                                                          (user,"John Doe");
@@ -156,7 +156,9 @@ let%expect_test "parser requires keys and values on `tag`s" =
   let attrs = [ ("k", "barrier"); ("v", "gate") ] in
   let attrs_to_doc others =
     let open Xml_writer in
-    Tag ("node", Parse_helpers.example_node_attrs, [ Tag ("tag", others, []) ])
+    [
+      Tag ("node", Parse_helpers.example_node_attrs, [ Tag ("tag", others, []) ]);
+    ]
     |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
@@ -168,19 +170,21 @@ let%expect_test "parser requires keys and values on `tag`s" =
            longitude = -3.3477673; timestamp = (Some 2025-02-25T04:03:06Z);
            tags = Tags.t [barrier="gate"] })
     without k:
-      Xml_parser.Parse_error at 3:156 of input: required attribute "k" not present in attributes [(v,"gate")]
+      Xml_parser.Parse_error at 3:171 of input: required attribute "k" not present in attributes [(v,"gate")]
     without v:
-      Xml_parser.Parse_error at 3:156 of input: required attribute "v" not present in attributes [(k,"barrier")]
+      Xml_parser.Parse_error at 3:171 of input: required attribute "v" not present in attributes [(k,"barrier")]
     |}]
 
 let%expect_test "parser requires certain attributes on `nd`s but not others" =
   let attrs = [ ("ref", "14360009758") ] in
   let attrs_to_doc others =
     let open Xml_writer in
-    Tag
-      ( "way",
-        Parse_helpers.example_way_relation_attrs,
-        [ Tag ("nd", others, []) ] )
+    [
+      Tag
+        ( "way",
+          Parse_helpers.example_way_relation_attrs,
+          [ Tag ("nd", others, []) ] );
+    ]
     |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
@@ -191,7 +195,7 @@ let%expect_test "parser requires certain attributes on `nd`s but not others" =
          { Raw.Way.id = w1207581088; timestamp = (Some 2025-02-25T04:03:06Z);
            tags = Tags.t []; nodes = [n14360009758] })
     without ref:
-      Xml_parser.Parse_error at 3:121 of input: required attribute "ref" not present in attributes []
+      Xml_parser.Parse_error at 3:136 of input: required attribute "ref" not present in attributes []
     |}]
 
 let%expect_test "parser requires certain attributes on `member`s but not others"
@@ -199,10 +203,12 @@ let%expect_test "parser requires certain attributes on `member`s but not others"
   let attrs = [ ("type", "way"); ("ref", "8011740"); ("role", "outer") ] in
   let attrs_to_doc others =
     let open Xml_writer in
-    Tag
-      ( "relation",
-        Parse_helpers.example_way_relation_attrs,
-        [ Tag ("member", others, []) ] )
+    [
+      Tag
+        ( "relation",
+          Parse_helpers.example_way_relation_attrs,
+          [ Tag ("member", others, []) ] );
+    ]
     |> osm_doc
   in
   Parse_helpers.print_without_each_attr attrs_to_doc attrs;
@@ -218,13 +224,13 @@ let%expect_test "parser requires certain attributes on `member`s but not others"
              ]
            })
     without type:
-      Xml_parser.Parse_error at 3:126 of input: required attribute "type" not present in attributes [(ref,"8011740");
+      Xml_parser.Parse_error at 3:141 of input: required attribute "type" not present in attributes [(ref,"8011740");
                                                           (role,"outer")]
     without ref:
-      Xml_parser.Parse_error at 3:126 of input: required attribute "ref" not present in attributes [(type,"way");
+      Xml_parser.Parse_error at 3:141 of input: required attribute "ref" not present in attributes [(type,"way");
                                                          (role,"outer")]
     without role:
-      Xml_parser.Parse_error at 3:126 of input: required attribute "role" not present in attributes [(type,"way");
+      Xml_parser.Parse_error at 3:141 of input: required attribute "role" not present in attributes [(type,"way");
                                                           (ref,"8011740")]
     |}]
 
@@ -331,19 +337,21 @@ let%expect_test "attributes are white space normalised" =
   let doc =
     let open Xml_writer in
     (* w.l.o.g test attribute normalisation on `tag` tags *)
-    Tag
-      ( "node",
-        Parse_helpers.example_node_attrs,
-        [
-          Tag
-            ( "tag",
-              [
-                ("k", "  leading and trailing spaces ");
-                ("v", "run     of     spaces");
-              ],
-              [] );
-          Tag ("tag", [ ("k", "tab\tcharacter"); ("v", "new\nline") ], []);
-        ] )
+    [
+      Tag
+        ( "node",
+          Parse_helpers.example_node_attrs,
+          [
+            Tag
+              ( "tag",
+                [
+                  ("k", "  leading and trailing spaces ");
+                  ("v", "run     of     spaces");
+                ],
+                [] );
+            Tag ("tag", [ ("k", "tab\tcharacter"); ("v", "new\nline") ], []);
+          ] );
+    ]
     |> osm_doc
   in
   Xml_parser.iter

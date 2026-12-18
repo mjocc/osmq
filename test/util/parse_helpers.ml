@@ -5,6 +5,7 @@ let example_node_attrs =
     ("id", "1207581088");
     ("version", "4");
     ("changeset", "162875277");
+    ("visible", "true");
     ("timestamp", "2025-02-25T04:03:06Z");
     ("user", "John Doe");
     ("uid", "13792109");
@@ -18,10 +19,21 @@ let example_way_relation_attrs =
     ("id", "1207581088");
     ("version", "4");
     ("changeset", "162875277");
+    ("visible", "true");
     ("timestamp", "2025-02-25T04:03:06Z");
     ("user", "John Doe");
     ("uid", "13792109");
   ]
+
+(** [update_attr attr new_val attrs] removes the [attr]ibute from the [attrs]
+    list if [new_val] is [None] or updates it to the value [v] if [new_val] is
+    [Some v].*)
+let update_attr attr new_val attrs =
+  List.filter_map
+    (fun (attr', old_val) ->
+      if String.equal attr attr' then Option.map (fun v -> (attr', v)) new_val
+      else Some (attr', old_val))
+    attrs
 
 let elements_of_source source =
   let rev_els =

@@ -90,6 +90,6 @@ let osm_doc xml_els =
   let output = Xmlm.output o in
   output (`Dtd None);
   output (`El_start (tag "osm" [ ("version", "0.6") ]));
-  Xmlm.output_tree frag o xml_els;
+  List.iter (fun xml_el -> Xmlm.output_tree frag o xml_el) xml_els;
   output `El_end;
   Buffer.contents buf
